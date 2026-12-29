@@ -14,6 +14,14 @@ the modem's own control port.
 <sub>The panel: active card, connection stats, signal history, data meter, radio mode.</sub>
 </p>
 
+## 2.0.2 changes
+
+### Fixes
+
+- **Theme colors work with Qt 6.12.** Qt 6.12, shipped with Omarchy 4.5 and later,
+  adds its own `Color` type, which can shadow the theme's. The panel now names the
+  Omarchy one explicitly for its accent and popup background colors.
+
 ## 2.0.1 changes
 
 ### Features
