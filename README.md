@@ -14,6 +14,16 @@ the modem's own control port.
 <sub>The panel: active card, connection stats, signal history, data meter, radio mode.</sub>
 </p>
 
+## 2.0.3 changes
+
+### Fixes
+
+- **A long text message appears once, with its text.** A message sent in several
+  parts was listed and announced as soon as the first part landed, before it had
+  any text. It now waits until the whole message is in. One that never finishes
+  arriving is listed after ten minutes with whatever text there is. Thanks to
+  @sergey-frv (#7).
+
 ## 2.0.2 changes
 
 ### Features
