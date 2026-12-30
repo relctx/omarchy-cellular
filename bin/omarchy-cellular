@@ -2163,12 +2163,30 @@ emit_devices() {
   done
 }
 
+manifest_version() {
+  sed -n 's/.*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$1/manifest.json" 2>/dev/null | head -1
+}
+
+own_version() {
+  manifest_version "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.."
+}
+
+cmd_version() {
+  local v
+  v=$(own_version)
+  [[ -n $v ]] || {
+    echo "No version found: manifest.json is missing or unreadable." >&2
+    return 1
+  }
+  echo "omarchy-cellular $v"
+}
+
 # One migration pass per plugin version. Plugin updates run no hooks, so
 # the code migrates its own config and state on first use after an update.
 # The stamp in state names the last version that ran.
 migrate() {
   local f="$STATE_DIR/version" cur last
-  cur=$(sed -n 's/.*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$PLUGIN_DIR/manifest.json" 2>/dev/null | head -1)
+  cur=$(manifest_version "$PLUGIN_DIR")
   [[ -n $cur ]] || return 0
   last=$(cat "$f" 2>/dev/null)
   [[ $cur == "$last" ]] && return 0
@@ -2400,6 +2418,7 @@ cmd_panel() {
   printf 'poll_interval=%s\n' "$(get_cfg POLL_INTERVAL)"
   printf 'sms_notify=%s\n' "$(get_cfg SMS_NOTIFY)"
   printf 'show_usage=%s\n' "$(get_cfg SHOW_USAGE)"
+  printf 'version=%s\n' "$(own_version)"
   printf 'stats=%s\n' "$(get_cfg STATS | grep . || echo full)"
   printf 'prefer_cellular=%s\n' "$([[ $(get_cfg PREFER_CELLULAR) == yes ]] && echo yes || echo no)"
   printf 'route_via=%s\n' "$(route_via)"
@@ -3766,6 +3785,7 @@ cmd_doctor() {
 case "${1:-status}" in
 status) cmd_status ;;
 doctor) cmd_doctor ;;
+version | --version) cmd_version ;;
 json | waybar) cmd_json ;;
 panel) cmd_panel "${2:-}" ;;
 present) wwan_hw_present ;;
@@ -3924,6 +3944,7 @@ usage: omarchy-cellular <command>
   metered [yes|no]    tell other software this connection costs money
   log                 recent connection log
   doctor              verify the patch is still fully in place
+  version             show the plugin version
   config              edit ~/.config/omarchy/cellular.conf
   present             exit 0 if a cellular modem is present
   json                JSON status feed (waybar format)
