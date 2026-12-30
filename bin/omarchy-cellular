@@ -1895,6 +1895,16 @@ sms_prop() {
     sed -n 's/^s "\(.*\)"$/\1/p; s/^u \([0-9]*\)$/\1/p'
 }
 
+# A part that never arrives leaves a message receiving forever, so only a
+# recent one counts as still arriving.
+sms_arriving() {
+  local t age
+  [[ $(sms_prop "$1" State) == 2 && -n $2 ]] || return 1
+  t=$(date -d "$2" +%s 2>/dev/null) || return 1
+  age=$(($(date +%s) - t))
+  ((age > -600 && age < 600))
+}
+
 cmd_sms() {
   need_jq || return 1
   local action="${1:-list}"
@@ -1911,7 +1921,7 @@ cmd_sms() {
       # time but not yet its text: a multipart text fills in part by part.
       # Leave it out until the modem has all of it; the panel re-reads on
       # the State change, so it appears once, complete.
-      [[ $(sms_prop "$p" State) == 2 ]] && continue
+      sms_arriving "$p" "$ts" && continue
       # PduType 1 is a received message, 2 one this side sent.
       local kind
       kind=$([[ $(sms_prop "$p" PduType) == 2 ]] && echo sent || echo received)
@@ -1920,6 +1930,7 @@ cmd_sms() {
       # characters to spaces (the feed is one line per field) and trim.
       text=$(sms_prop "$p" Text | sed 's/\\"/"/g' | xargs -0 printf '%b' 2>/dev/null |
         tr '\n\r\t' '   ' | sed 's/[[:space:]]*$//')
+      [[ -z $text && $(sms_prop "$p" State) == 2 ]] && text="(incomplete message)"
       # 2026-08-28T16:39:37-07 -> 2026-08-28 16:39; the zone is noise here.
       ts=${ts:0:16}
       ts=${ts/T/ }
