@@ -3022,6 +3022,18 @@ Panel {
               font.pixelSize: Style.font.caption
             }
           }
+
+          Text {
+            textFormat: Text.PlainText
+            visible: (root.info.version || "") !== ""
+            width: parent.width
+            horizontalAlignment: Text.AlignRight
+            elide: Text.ElideRight
+            text: "Cellular " + (root.info.version || "")
+            color: root.dim
+            font.family: root.fontFamily
+            font.pixelSize: Style.font.caption
+          }
         }
 
         // ---------- Device (behind its chip) ----------

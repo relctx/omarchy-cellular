@@ -16,6 +16,11 @@ the modem's own control port.
 
 ## 2.0.2 changes
 
+### Features
+
+- **The version is visible.** It sits at the bottom of the settings box, and
+  `omarchy-cellular version` prints it in the terminal.
+
 ### Fixes
 
 - **Theme colors work with Qt 6.12.** Qt 6.12, shipped with Omarchy 4.5 and later,
@@ -271,6 +276,7 @@ omarchy-cellular apply               re-read cellular.conf and reconnect
 omarchy-cellular config              edit ~/.config/omarchy/cellular.conf
 omarchy-cellular log
 omarchy-cellular doctor              check the setup
+omarchy-cellular version             show the plugin version
 ```
 
 
